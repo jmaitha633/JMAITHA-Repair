@@ -1,0 +1,17 @@
+{
+  "name": "JMAITHA TECH REPAIR",
+  "short_name": "JMAITHA Repair",
+  "description": "Universal Windows & Android device diagnostics, repair runbooks, WebUSB scanner, SHA-256 verifier, and KES repair shop manager.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0A101D",
+  "theme_color": "#00C2B8",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
