@@ -1,0 +1,6 @@
+{
+  "name": "JMAITHA Repair",
+  "description": "Universal Windows & Android device diagnostics, servicing runbooks, USB scanner, official firmware/driver directory, checksum verifier, and local repair shop management toolkit.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

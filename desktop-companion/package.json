@@ -1,0 +1,50 @@
+{
+  "name": "jmaitha-tech-repair",
+  "productName": "JMAITHA TECH REPAIR",
+  "version": "1.0.0",
+  "description": "Universal Windows & Android Device Diagnostics, Repair and Recovery Toolkit (Electron Desktop App)",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "service": "node service/server.js",
+    "test": "node --test test/security.test.js",
+    "build:win": "electron-builder --win portable nsis"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.0.0"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "com.jmaitha.techrepair",
+    "productName": "JMAITHA TECH REPAIR",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron/**/*",
+      "renderer/**/*",
+      "service/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        },
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ],
+      "artifactName": "JmaithaTechRepair-${version}-${target}.${ext}",
+      "requestedExecutionLevel": "asInvoker"
+    },
+    "portable": {
+      "artifactName": "JmaithaTechRepair.exe"
+    }
+  }
+}

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src http://127.0.0.1:4720; style-src 'self'; script-src 'self';" />
+  <title>JMAITHA TECH REPAIR</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">JT</div>
+        <div>
+          <div class="brand-title">JMAITHA REPAIR</div>
+          <div class="brand-sub">Windows &amp; Android Lab</div>
+        </div>
+      </div>
+
+      <nav class="nav" id="navMenu">
+        <button class="nav-item active" data-view="dashboard">Dashboard</button>
+        <button class="nav-item" data-view="windows">Windows Repair Centre</button>
+        <button class="nav-item" data-view="android">Android Repair Centre</button>
+        <button class="nav-item" data-view="firmware">Firmware &amp; Drivers</button>
+        <button class="nav-item" data-view="backup">Backup &amp; SHA-256</button>
+        <button class="nav-item" data-view="sessions">Repair Jobs (KES)</button>
+        <button class="nav-item" data-view="history">Diagnostic History</button>
+        <button class="nav-item" data-view="security">Security Allowlist</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="pill" id="serviceStatusPill">Connecting...</div>
+        <div class="footer-note">Localhost only • 127.0.0.1:4720</div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle">Dashboard</h1>
+          <p id="pageSubtitle" class="muted">Live system telemetry, local service status, and repair workflow.</p>
+        </div>
+        <button class="btn" id="refreshBtn">Refresh Status</button>
+      </header>
+
+      <section class="view active" id="view-dashboard">
+        <div class="grid-4" id="metricGrid"></div>
+        <div class="card">
+          <h2>Host Machine Information</h2>
+          <div id="hostInfoTable" class="kv-list"></div>
+        </div>
+        <div class="card">
+          <h2>Official Security Policy</h2>
+          <p class="muted">No arbitrary shell execution. No FRP, Google/Samsung lock, Windows password, BitLocker, or MDM bypasses. Destructive operations require explicit technician confirmation and backup verification.</p>
+        </div>
+      </section>
+
+      <section class="view" id="view-windows">
+        <div class="card">
+          <h2>Stage 2 — Safe Windows Diagnostics (Allowlisted)</h2>
+          <p class="muted">Each button runs a fixed executable and argument array via <code>execFile</code> on Windows 10/11. Run as Administrator for SFC and DISM checks.</p>
+          <div class="btn-grid" id="windowsDiagButtons"></div>
+        </div>
+        <div class="card terminal-card">
+          <div class="row-between">
+            <span class="mono-label" id="winOutputLabel">COMMAND OUTPUT</span>
+            <span class="pill" id="winOutputStatus">IDLE</span>
+          </div>
+          <pre id="winOutputPre" class="terminal">Select a diagnostic operation above to inspect real output.</pre>
+        </div>
+      </section>
+
+      <section class="view" id="view-android">
+        <div class="card">
+          <h2>Android Platform Tools Detection</h2>
+          <p class="muted">Uses installed official <code>adb</code> and <code>fastboot</code> binaries. Never auto-unlocks bootloaders or bypasses FRP/account locks.</p>
+          <div class="btn-grid">
+            <button class="btn primary" data-endpoint="android/adb-devices" data-target="android">Scan ADB Devices (adb devices -l)</button>
+            <button class="btn" data-endpoint="android/fastboot-devices" data-target="android">Scan Fastboot Devices (fastboot devices)</button>
+          </div>
+        </div>
+        <div class="card terminal-card">
+          <div class="row-between">
+            <span class="mono-label" id="andOutputLabel">ANDROID OUTPUT</span>
+            <span class="pill" id="andOutputStatus">IDLE</span>
+          </div>
+          <pre id="andOutputPre" class="terminal">Ready to enumerate connected Android devices.</pre>
+        </div>
+        <div class="card">
+          <h2>Official Account &amp; Recovery Portals</h2>
+          <div class="btn-grid">
+            <button class="btn" data-url="https://accounts.google.com/signin/recovery">Google Account Recovery</button>
+            <button class="btn" data-url="https://account.live.com/password/reset">Microsoft Password Reset</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-firmware">
+        <div class="card">
+          <h2>Official Manufacturer Firmware &amp; Driver Portals</h2>
+          <p class="muted">Verified HTTPS vendor sources only. Never flash packages without matching exact model, region, and checksum.</p>
+          <div class="portal-list" id="portalList"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-backup">
+        <div class="card">
+          <h2>Pre-Repair SHA-256 Integrity Verifier</h2>
+          <p class="muted">Select any firmware package, Windows ISO, or backup archive to compute its real SHA-256 digest locally before restoring or flashing.</p>
+          <input type="text" id="expectedHashInput" class="input" placeholder="Optional: paste expected official SHA-256 hex digest" />
+          <div class="spacer"></div>
+          <button class="btn primary" id="hashFileBtn">Select Local File &amp; Compute SHA-256</button>
+          <div id="hashResultBox" class="hash-result"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-sessions">
+        <div class="card">
+          <h2>New Repair Intake Ticket (KES)</h2>
+          <form id="sessionForm" class="form-grid">
+            <input class="input" name="customerName" placeholder="Customer Name" required />
+            <select class="input" name="deviceType">
+              <option value="WINDOWS">WINDOWS</option>
+              <option value="ANDROID">ANDROID</option>
+            </select>
+            <input class="input" name="manufacturer" placeholder="Manufacturer (e.g. HP, Samsung)" />
+            <input class="input" name="model" placeholder="Exact Model *" required />
+            <input class="input" name="chargeKes" type="number" step="0.01" min="0" placeholder="Estimated Charge (KES)" />
+            <input class="input span-2" name="problemDescription" placeholder="Reported Fault *" required />
+            <button class="btn primary" type="submit">Save Repair Ticket</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Logged Repair Sessions</h2>
+          <div id="sessionsList" class="table-wrap"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-history">
+        <div class="card">
+          <h2>SQLite Diagnostic Operation Log</h2>
+          <div id="historyList" class="log-list"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-security">
+        <div class="card">
+          <h2>Active Command Allowlist</h2>
+          <p class="muted">All endpoints require a constant-time Bearer session token and are bound strictly to <code>127.0.0.1</code>. Arbitrary shell commands are permanently rejected.</p>
+          <div id="allowlistTable" class="log-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
