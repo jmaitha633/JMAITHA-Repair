@@ -1,25 +1,33 @@
-# JMAITHA TECH REPAIR — Responsive Web App (PWA) for Laptop & Phone
+# JMAITHA Repair — Installable Windows 10 / 11 Desktop PWA
 
-This `web-app/` folder is a **zero-build, offline-first Progressive Web App** that installs and runs cleanly on both **laptops** (Chrome, Edge, Safari, Firefox) and **phones** (Android & iOS "Add to Home Screen").
+**Smart Tools. Reliable Repairs. Better Devices.**
 
-## Deploy Live in 1 Minute (Free Static Hosting)
-Because this AI Studio workspace is locked to the **Android** build runtime, push this repository to GitHub and deploy the `web-app/` folder as a static site on any host:
-- **GitHub Pages:** Settings → Pages → Source: deploy from branch (folder `/web-app` or publish via Actions).
-- **Netlify:** Drag and drop the `web-app/` folder at `app.netlify.com/drop` or connect GitHub with publish directory `web-app`.
-- **Vercel / Cloudflare Pages:** Connect your GitHub repo and set Output Directory to `web-app` (no build command needed).
+This `web-app/` folder is a complete, zero-build, installable Progressive Web App designed primarily for Windows 10/11 laptops and desktops (Chrome & Microsoft Edge), paired with the optional authenticated Windows Companion Service in `../desktop-companion/`.
 
-## Run Locally
-```bash
-cd web-app
-npx serve .
+## Install on Windows 10 / 11 (Chrome or Edge)
+1. Host `web-app/` over HTTPS (GitHub Pages, Netlify, Vercel, or Cloudflare Pages) — or serve locally with `npx serve .` inside `web-app/`.
+2. Open the URL in **Microsoft Edge** or **Google Chrome**.
+3. Click **Install on Windows** in the top bar (or the browser's install icon in the address bar) to launch JMAITHA Repair in its own standalone desktop window.
+
+## Connect the Windows Companion Service
+```bat
+cd desktop-companion
+npm install
+npm run service
 ```
-Open `http://localhost:3000` in any laptop or phone browser.
+Then open **Companion & Security** inside the web app and click **Sign In / Setup Admin Account** (first run bootstraps the salted `scrypt` Admin account in SQLite).
 
-## What Works Natively in the Browser
-- Real device/browser telemetry (OS, screen, battery where supported, network status, storage quota, CPU threads, WebUSB support).
-- Real WebUSB device scanner (Chrome/Edge on laptop & Android).
-- Real private SHA-256 / SHA-1 file checksum verifier (`crypto.subtle.digest` — files never leave your device).
-- Windows 10/11 Stage 2 diagnostic runbooks (`sfc`, `DISM`, SMART, battery report, PnP errors, WinRE, official Microsoft recovery) & Android repair runbooks with copy buttons.
-- Searchable official manufacturer firmware & driver HTTPS directory.
-- Offline **KES** repair ticket manager, privacy-masked serials/IMEIs, CSV export, printable reports, and dark/light mode.
-- Optional connection to `../desktop-companion/` (`127.0.0.1:4720`) to run allowlisted Windows diagnostics from the laptop browser.
+## Key Features
+- **Dark Navy & Blue Sidebar + Crisp White/Light Grey Content Area** with collapsible rail, global search, alerts panel, and PWA update notifications.
+- **Dashboard:** Real database/storage KPIs, 6 quick actions, companion health, and recent activity.
+- **Android Repair Centre:** Covers Samsung, Tecno, Infinix, Itel, Xiaomi, Redmi, Oppo, Vivo, Nokia/HMD, Motorola, Google Pixel, and others with ADB/Fastboot companion detection, WebUSB pairing, troubleshooting guides, and strict anti-FRP/lock-bypass enforcement.
+- **Windows Repair Centre:** Allowlisted `sysinfo`, `sfc /verifyonly`, `DISM CheckHealth/ScanHealth`, SMART disk health, PnP problem detection, signed driver inventory, network status, Windows Update hotfixes, battery report, event logs, and **consent-gated** `sfc /scannow`, `DISM RestoreHealth`, and `CHKDSK C: /scan`.
+- **Software Repair Toolbox:** Real CBS/DISM/Event/logcat **Log Analyser** and local Web Crypto **SHA-256/SHA-1** firmware & backup verifier.
+- **Customers, Devices & Repair Jobs (KES):** Owner-verified device registry, all 8 repair statuses (`Received`, `Diagnosing`, `Awaiting Approval`, `Awaiting Parts`, `Repairing`, `Testing`, `Completed`, `Collected`), CSV export, printable receipts, audit trail, and JSON backup export.
+
+## Verification
+```bash
+node --test desktop-companion/test/*.test.js
+node --check web-app/app.js && node --check web-app/sw.js
+```
+Note: `better-sqlite3` runtime integration tests run on machines where `npm install` has been executed inside `desktop-companion/`. This AI Studio environment previews Android apps natively and preserves `:app` untouched.

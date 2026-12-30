@@ -1,254 +1,379 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#0A101D" />
-  <meta name="description" content="JMAITHA Tech Repair — Responsive web app for laptop and phone diagnostics, runbooks, SHA-256 verification, and repair shop management." />
+  <meta name="theme-color" content="#0B1628" />
+  <meta name="description" content="JMAITHA Repair — Smart Tools. Reliable Repairs. Better Devices." />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
-  <title>JMAITHA TECH REPAIR</title>
+  <title>JMAITHA Repair — Device Diagnostics &amp; Software Recovery</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="app-shell">
-    <!-- Desktop Sidebar -->
-    <aside class="sidebar">
+  <div class="update-banner" id="updateBanner" hidden>
+    <span>A new version of JMAITHA Repair is available.</span>
+    <button class="btn small primary" id="reloadUpdateBtn">Update Now</button>
+  </div>
+
+  <div class="layout" id="appLayout">
+    <!-- Collapsible Dark Navy Sidebar -->
+    <aside class="sidebar" id="sidebar">
       <div class="brand">
-        <img src="icon.svg" alt="JMAITHA Repair icon" class="brand-icon" />
-        <div>
-          <div class="brand-title">JMAITHA REPAIR</div>
-          <div class="brand-sub">Laptop &amp; Phone Web App</div>
+        <img src="icon.svg" alt="JMAITHA Repair" class="brand-logo" />
+        <div class="brand-text">
+          <div class="brand-name">JMAITHA Repair</div>
+          <div class="brand-tag">Smart Tools. Reliable Repairs.</div>
         </div>
       </div>
 
-      <nav class="nav" id="desktopNav">
-        <button class="nav-item active" data-view="dashboard">Dashboard</button>
-        <button class="nav-item" data-view="usb">USB Scanner</button>
-        <button class="nav-item" data-view="windows">Windows Centre</button>
-        <button class="nav-item" data-view="android">Android Centre</button>
-        <button class="nav-item" data-view="firmware">Firmware &amp; Drivers</button>
-        <button class="nav-item" data-view="verify">Backup &amp; SHA-256</button>
-        <button class="nav-item" data-view="jobs">Jobs &amp; Customers</button>
-        <button class="nav-item" data-view="settings">Settings &amp; Bridge</button>
+      <nav class="nav" aria-label="Primary navigation">
+        <button class="nav-item active" data-view="dashboard"><span class="nav-dot"></span><span class="nav-label">Dashboard</span></button>
+        <button class="nav-item" data-view="android"><span class="nav-dot"></span><span class="nav-label">Android Repair Centre</span></button>
+        <button class="nav-item" data-view="windows"><span class="nav-dot"></span><span class="nav-label">Windows Repair Centre</span></button>
+        <button class="nav-item" data-view="toolbox"><span class="nav-dot"></span><span class="nav-label">Repair Toolbox</span></button>
+        <button class="nav-item" data-view="firmware"><span class="nav-dot"></span><span class="nav-label">Firmware &amp; Drivers</span></button>
+        <button class="nav-item" data-view="customers"><span class="nav-dot"></span><span class="nav-label">Customers &amp; Devices</span></button>
+        <button class="nav-item" data-view="jobs"><span class="nav-dot"></span><span class="nav-label">Repair Jobs (KES)</span></button>
+        <button class="nav-item" data-view="audit"><span class="nav-dot"></span><span class="nav-label">Logs &amp; Audit Trail</span></button>
+        <button class="nav-item" data-view="settings"><span class="nav-dot"></span><span class="nav-label">Companion &amp; Security</span></button>
       </nav>
 
       <div class="sidebar-footer">
-        <span class="pill" id="netStatusPill">Checking...</span>
-        <span class="footer-note">PWA • Works Offline</span>
+        <div class="status-chip" id="companionStatusChip">
+          <span class="status-led err" id="companionLed"></span>
+          <span class="nav-label" id="companionChipText">Companion Offline</span>
+        </div>
+        <button class="collapse-btn" id="collapseBtn" title="Toggle sidebar">⇄ <span class="nav-label">Collapse</span></button>
       </div>
     </aside>
 
-    <!-- Main Workspace -->
-    <div class="main-col">
+    <!-- Crisp Light Grey / White Content Area -->
+    <div class="main">
       <header class="topbar">
-        <div>
-          <h1 id="pageTitle">Dashboard</h1>
-          <p class="muted" id="pageSubtitle">Real browser device diagnostics, offline runbooks, and repair tracking.</p>
+        <div class="topbar-left">
+          <button class="icon-btn" id="mobileMenuBtn" aria-label="Menu">☰</button>
+          <div class="search-wrap">
+            <input type="search" id="globalSearch" placeholder="Search devices, customers, tickets, runbooks, logs..." />
+          </div>
         </div>
-        <div class="topbar-actions">
-          <button class="btn" id="installPwaBtn" hidden>Install App</button>
-          <button class="btn" id="themeToggleBtn">Light Mode</button>
+        <div class="topbar-right">
+          <button class="btn small primary" id="installPwaBtn" hidden>Install on Windows</button>
+          <button class="btn small" id="notifBtn">Alerts (<span id="notifCount">0</span>)</button>
+          <button class="btn small" id="authBtn">Sign In</button>
         </div>
       </header>
 
-      <main class="content">
-        <!-- DASHBOARD -->
-        <section class="view active" id="view-dashboard">
-          <div class="hero-card">
-            <div>
-              <span class="pill ok">WEB APP • LAPTOP &amp; PHONE</span>
-              <h2>JMAITHA TECH REPAIR</h2>
-              <p>Responsive Progressive Web App for diagnostics, official repair runbooks, SHA-256 checksum checks, and KES repair shop tracking. Runs locally and offline.</p>
-            </div>
-            <div class="hero-actions">
-              <button class="btn primary" id="scanDeviceBtn">Run Device Scan</button>
-              <button class="btn" data-jump="windows">Windows SFC / DISM</button>
-            </div>
-          </div>
+      <div class="notif-panel" id="notifPanel" hidden>
+        <div class="row-between"><strong>System Alerts</strong><button class="btn small" id="closeNotifBtn">Close</button></div>
+        <div id="notifList" class="stack spacer-sm"></div>
+      </div>
 
-          <div class="grid-4" id="kpiGrid"></div>
+      <div class="search-results" id="searchResults" hidden></div>
+
+      <main class="workspace">
+        <div class="page-head">
+          <div>
+            <h1 id="pageTitle">Dashboard</h1>
+            <p class="subtitle" id="pageSubtitle">Smart Tools. Reliable Repairs. Better Devices.</p>
+          </div>
+          <div class="head-badges">
+            <span class="badge blue" id="userRoleBadge">Offline Local Operator</span>
+            <span class="badge" id="networkBadge">Online</span>
+          </div>
+        </div>
+
+        <!-- 1. DASHBOARD -->
+        <section class="view active" id="view-dashboard">
+          <div class="kpi-grid" id="dashboardKpis"></div>
 
           <div class="card">
-            <div class="row-between">
-              <h3>Live Device &amp; Browser Telemetry</h3>
-              <span class="mono-label" id="telemetryTime">—</span>
+            <h2>Quick Actions</h2>
+            <div class="quick-grid">
+              <button class="quick-btn" data-jump="android"><strong>Connect Android Device</strong><span>USB / WebUSB / ADB detection</span></button>
+              <button class="quick-btn" data-jump="windows"><strong>Diagnose Windows PC</strong><span>SFC, DISM, SMART &amp; Updates</span></button>
+              <button class="quick-btn" data-jump="windows"><strong>Start Software Repair</strong><span>Consent-gated repair workflows</span></button>
+              <button class="quick-btn" data-jump="toolbox"><strong>Backup Device</strong><span>SHA-256 manifest verification</span></button>
+              <button class="quick-btn" data-jump="firmware"><strong>Recover System</strong><span>Official OEM firmware portals</span></button>
+              <button class="quick-btn" data-jump="jobs"><strong>Open Repair Centre</strong><span>Tickets, statuses &amp; receipts</span></button>
             </div>
-            <div class="kv-list" id="telemetryList"></div>
           </div>
 
-          <div class="card notice">
-            <strong>Honest Browser Capabilities</strong>
-            <p class="muted">This web app reads real device telemetry, performs local SHA-256 verification, stores repair tickets offline, and scans WebUSB devices in supported browsers. Browsers cannot execute Windows PowerShell, SFC, DISM, or ADB directly unless you connect the optional localhost Windows Companion Service in <b>Settings &amp; Bridge</b>.</p>
+          <div class="two-col">
+            <div class="card">
+              <div class="row-between">
+                <h2>Workstation &amp; Companion Health</h2>
+                <button class="btn small" id="refreshHealthBtn">Refresh</button>
+              </div>
+              <div id="healthList" class="kv-list spacer-sm"></div>
+            </div>
+            <div class="card">
+              <div class="row-between">
+                <h2>Recent Repair Activity</h2>
+                <button class="btn small" data-jump="audit">View All</button>
+              </div>
+              <div id="recentActivityList" class="stack spacer-sm"></div>
+            </div>
           </div>
         </section>
 
-        <!-- USB SCANNER -->
-        <section class="view" id="view-usb">
+        <!-- 2. ANDROID REPAIR CENTRE -->
+        <section class="view" id="view-android">
+          <div class="alert warn">
+            <strong>Mandatory Security &amp; Ownership Policy:</strong> JMAITHA Repair never bypasses Google FRP, Samsung FRP, activation locks, passwords, PINs, biometrics, or MDM protections. Only owner-authorized diagnostics and official manufacturer servicing are supported.
+          </div>
+
           <div class="card">
             <div class="row-between wrap">
               <div>
-                <h3>WebUSB Device Scanner</h3>
-                <p class="muted">Detects real USB devices in Chromium browsers (Chrome / Edge on laptop or Android).</p>
+                <h2>Android Device Detection (USB / ADB / Fastboot)</h2>
+                <p class="muted">Connect an Android smartphone via USB data cable. Use the Windows Companion Service for full ADB/Fastboot detection or WebUSB directly in Chrome/Edge.</p>
               </div>
               <div class="row-gap">
-                <button class="btn primary" id="usbRequestBtn">Pair / Scan USB Device</button>
-                <button class="btn" id="usbRefreshBtn">Refresh List</button>
+                <button class="btn primary" id="scanAdbBtn">Scan ADB (Companion)</button>
+                <button class="btn" id="scanFastbootBtn">Scan Fastboot</button>
+                <button class="btn" id="scanWebUsbBtn">Pair WebUSB Device</button>
               </div>
             </div>
-            <div id="usbSupportNotice" class="muted spacer-top"></div>
-            <div id="usbDevicesList" class="stack spacer-top"></div>
+            <div id="androidDetectOutput" class="terminal-box spacer-sm">No scan executed yet. Connect a device and click a scan button.</div>
+          </div>
+
+          <div class="card">
+            <h2>Supported Android Manufacturers</h2>
+            <div class="oem-grid" id="oemGrid"></div>
+          </div>
+
+          <div class="card">
+            <h2>Guided Android Diagnostics, Repair &amp; Recovery</h2>
+            <div id="androidGuidesList" class="stack spacer-sm"></div>
           </div>
         </section>
 
-        <!-- WINDOWS CENTRE -->
+        <!-- 3. WINDOWS REPAIR CENTRE -->
         <section class="view" id="view-windows">
+          <div class="alert info">
+            <strong>Explicit Confirmation Required:</strong> No system command executes silently. Every companion operation displays its exact purpose, required privileges, and potential impact before requesting confirmation.
+          </div>
+
           <div class="card">
-            <h3>Windows 10 / 11 Repair &amp; Stage 2 Diagnostics</h3>
-            <p class="muted">Copy commands to run locally on Windows, or click <b>Run via Bridge</b> when connected to the local Node.js companion service.</p>
-            <div class="filter-row" id="winFilterRow">
-              <button class="chip active" data-cat="DIAGNOSTICS">Diagnostics (Stage 2)</button>
-              <button class="chip" data-cat="REPAIR">Guided Repairs</button>
-              <button class="chip" data-cat="ACCOUNT_RECOVERY">Official Account Recovery</button>
+            <div class="row-between wrap">
+              <div>
+                <h2>Windows 10 / 11 Diagnostics &amp; Repair Operations</h2>
+                <p class="muted">Connected via authenticated localhost companion service (<code>127.0.0.1:4720</code>).</p>
+              </div>
+              <div class="filter-bar" id="winCatFilters">
+                <button class="chip active" data-cat="DIAGNOSTIC">Safe Diagnostics</button>
+                <button class="chip" data-cat="REPAIR">Repairs (Consent)</button>
+                <button class="chip" data-cat="RECOVERY">Official Recovery</button>
+              </div>
             </div>
           </div>
-          <div id="winBridgeOutput" class="card terminal-card" hidden>
+
+          <div class="card" id="winResultCard" hidden>
             <div class="row-between">
-              <span class="mono-label" id="winBridgeLabel">BRIDGE OUTPUT</span>
-              <span class="pill" id="winBridgeStatus">IDLE</span>
+              <strong id="winResultTitle">Execution Output</strong>
+              <span class="badge" id="winResultStatus">IDLE</span>
             </div>
-            <pre class="terminal" id="winBridgePre"></pre>
+            <pre class="terminal-box spacer-sm" id="winResultOutput"></pre>
           </div>
-          <div id="winRunbooks" class="stack"></div>
+
+          <div id="winOpsGrid" class="two-col"></div>
         </section>
 
-        <!-- ANDROID CENTRE -->
-        <section class="view" id="view-android">
-          <div class="card notice warn">
-            <strong>Security &amp; Anti-Theft Policy</strong>
-            <p class="muted">JMAITHA Tech Repair strictly prohibits FRP bypass, Google/Samsung lock bypass, screen-lock bypass, MDM bypass, and automatic bootloader unlocking. Use official recovery portals only.</p>
-          </div>
-          <div id="andRunbooks" class="stack"></div>
-        </section>
+        <!-- 4. SOFTWARE REPAIR TOOLBOX -->
+        <section class="view" id="view-toolbox">
+          <div class="two-col">
+            <div class="card">
+              <h2>Log Analyser (Real Parser)</h2>
+              <p class="muted">Paste CBS.log, DISM, Event Log, or Android logcat text (or select a file) to detect real fault signatures.</p>
+              <input type="file" accept=".log,.txt,.json" id="logFileInput" class="input spacer-sm" />
+              <textarea id="logTextInput" rows="7" class="input spacer-sm mono" placeholder="Paste Windows CBS / DISM / Event Log or Android logcat output here..."></textarea>
+              <button class="btn primary spacer-sm" id="analyzeLogBtn">Analyse Log File</button>
+              <div id="logAnalysisResult" class="stack spacer-sm"></div>
+            </div>
 
-        <!-- FIRMWARE & DRIVERS -->
-        <section class="view" id="view-firmware">
-          <div class="card">
-            <h3>Official Firmware &amp; Driver Directory</h3>
-            <p class="muted">Verified manufacturer HTTPS portals only. Never flash firmware without matching exact model, variant, and published SHA-256 checksum.</p>
-            <input type="search" class="input spacer-top" id="portalSearch" placeholder="Search manufacturer (Samsung, Google, Microsoft, Intel, HP...)" />
-          </div>
-          <div id="portalGrid" class="grid-2"></div>
-        </section>
-
-        <!-- BACKUP & SHA-256 -->
-        <section class="view" id="view-verify">
-          <div class="card">
-            <h3>Local SHA-256 / SHA-1 Checksum Verifier</h3>
-            <p class="muted">Files are hashed strictly inside your browser using the Web Crypto API — nothing is ever uploaded.</p>
-            <div class="form-grid spacer-top">
-              <select class="input" id="hashAlgo">
+            <div class="card">
+              <h2>Firmware &amp; Backup SHA-256 Verifier</h2>
+              <p class="muted">Hashes files locally using Web Crypto API — zero uploads.</p>
+              <select id="verifyAlgo" class="input spacer-sm">
                 <option value="SHA-256">SHA-256</option>
                 <option value="SHA-1">SHA-1</option>
               </select>
-              <input class="input" id="hashPurpose" placeholder="Label (e.g. Firmware, Backup)" value="FIRMWARE" />
-              <input class="input span-2" id="expectedHash" placeholder="Optional: paste official published checksum hex to verify match" />
-              <input type="file" id="hashFileInput" class="input span-2" />
+              <input type="text" id="verifyExpected" class="input spacer-sm mono" placeholder="Optional: expected official checksum hex" />
+              <input type="file" id="verifyFile" class="input spacer-sm" />
+              <button class="btn primary spacer-sm" id="runVerifyBtn">Verify File Integrity</button>
+              <pre id="verifyResult" class="terminal-box spacer-sm" hidden></pre>
             </div>
-            <button class="btn primary spacer-top" id="computeHashBtn">Verify Selected File</button>
-            <div id="hashOutput" class="terminal-box spacer-top" hidden></div>
           </div>
+
           <div class="card">
-            <h3>Verification History (Local)</h3>
-            <div id="hashHistoryList" class="stack spacer-top"></div>
+            <h2>Software &amp; Backup Utilities Checklist</h2>
+            <div class="two-col spacer-sm" id="toolboxChecklist"></div>
           </div>
         </section>
 
-        <!-- JOBS & CUSTOMERS -->
-        <section class="view" id="view-jobs">
+        <!-- 5. FIRMWARE & DRIVERS -->
+        <section class="view" id="view-firmware">
           <div class="card">
             <div class="row-between wrap">
               <div>
-                <h3>New Repair Job Intake (KES)</h3>
-                <p class="muted">Stored privately in your browser (localStorage). Export to CSV or print receipts anytime.</p>
+                <h2>Official Firmware &amp; Signed Driver Directory</h2>
+                <p class="muted">Only verified manufacturer HTTPS portals are listed. Never flash packages without matching exact model, variant, and checksum.</p>
               </div>
-              <div class="row-gap">
-                <button class="btn" id="exportCsvBtn">Export CSV</button>
-                <button class="btn" id="printJobsBtn">Print Report</button>
-              </div>
+              <input type="search" class="input" id="fwSearch" placeholder="Filter vendor or model..." style="max-width:300px" />
             </div>
-            <form id="jobForm" class="form-grid spacer-top">
-              <input class="input" name="customerName" placeholder="Customer Name *" required />
-              <input class="input" name="phone" placeholder="Phone Number" />
-              <select class="input" name="deviceType">
-                <option value="ANDROID">ANDROID</option>
-                <option value="WINDOWS">WINDOWS</option>
-              </select>
-              <input class="input" name="manufacturer" placeholder="Manufacturer *" required />
-              <input class="input" name="model" placeholder="Exact Model *" required />
-              <input class="input" name="serial" placeholder="Serial / IMEI (masked by default)" />
-              <input class="input span-2" name="fault" placeholder="Reported Fault *" required />
-              <input class="input" name="laborKes" type="number" step="0.01" min="0" placeholder="Labour (KES)" />
-              <input class="input" name="partsKes" type="number" step="0.01" min="0" placeholder="Parts (KES)" />
-              <button class="btn primary span-2" type="submit">Create Repair Ticket</button>
-            </form>
           </div>
-          <div class="card">
-            <div class="row-between">
-              <h3>Repair Jobs</h3>
-              <span class="mono-label" id="revenueLabel">KES 0.00</span>
+          <div id="fwGrid" class="two-col"></div>
+        </section>
+
+        <!-- 6. CUSTOMERS & DEVICES -->
+        <section class="view" id="view-customers">
+          <div class="two-col">
+            <div class="card">
+              <h2>Register Customer</h2>
+              <form id="customerForm" class="stack spacer-sm">
+                <input class="input" name="fullName" placeholder="Full Name *" required />
+                <input class="input" name="phone" placeholder="Phone Number *" required />
+                <input class="input" name="email" type="email" placeholder="Email (optional)" />
+                <input class="input" name="address" placeholder="Address / Town (optional)" />
+                <button class="btn primary" type="submit">Save Customer</button>
+              </form>
             </div>
-            <div id="jobsList" class="stack spacer-top"></div>
+            <div class="card">
+              <h2>Register Device</h2>
+              <form id="deviceForm" class="stack spacer-sm">
+                <select class="input" name="customerId" id="deviceCustomerSelect"><option value="">Walk-in / Unassigned</option></select>
+                <div class="row-gap">
+                  <select class="input" name="deviceType"><option value="ANDROID">ANDROID</option><option value="WINDOWS">WINDOWS</option></select>
+                  <input class="input" name="manufacturer" placeholder="Manufacturer *" required />
+                </div>
+                <div class="row-gap">
+                  <input class="input" name="model" placeholder="Exact Model *" required />
+                  <input class="input" name="variant" placeholder="Variant / Region" />
+                </div>
+                <input class="input" name="serialOrImei" placeholder="Serial / IMEI (masked by default)" />
+                <label class="checkbox-row"><input type="checkbox" name="ownershipConfirmed" required /><span>Customer ownership verified</span></label>
+                <button class="btn primary" type="submit">Register Device</button>
+              </form>
+            </div>
+          </div>
+          <div class="two-col">
+            <div class="card"><h2>Customers (<span id="custCount">0</span>)</h2><div id="customersList" class="stack spacer-sm"></div></div>
+            <div class="card"><h2>Registered Devices (<span id="devCount">0</span>)</h2><div id="devicesList" class="stack spacer-sm"></div></div>
           </div>
         </section>
 
-        <!-- SETTINGS & BRIDGE -->
-        <section class="view" id="view-settings">
+        <!-- 7. REPAIR JOBS (KES) -->
+        <section class="view" id="view-jobs">
           <div class="card">
-            <h3>Workshop Profile &amp; Privacy</h3>
-            <div class="form-grid spacer-top">
-              <input class="input" id="shopNameInput" placeholder="Workshop Name" />
-              <input class="input" id="techNameInput" placeholder="Technician Name / ID" />
-              <label class="checkbox-row span-2">
-                <input type="checkbox" id="maskSerialsToggle" checked />
-                <span>Mask serial numbers / IMEIs in dashboard and CSV exports</span>
-              </label>
+            <div class="row-between wrap">
+              <h2>Create Repair Job Ticket (KES)</h2>
+              <div class="row-gap">
+                <button class="btn small" id="exportJobsCsvBtn">Export CSV</button>
+                <button class="btn small" id="printReceiptBtn">Print All</button>
+              </div>
             </div>
+            <form id="jobForm" class="form-grid spacer-sm">
+              <select class="input" name="customerId" id="jobCustomerSelect"><option value="">Walk-in Customer</option></select>
+              <select class="input" name="deviceType"><option value="ANDROID">ANDROID</option><option value="WINDOWS">WINDOWS</option></select>
+              <input class="input" name="manufacturer" placeholder="Manufacturer *" required />
+              <input class="input" name="model" placeholder="Exact Model *" required />
+              <input class="input span-2" name="reportedProblem" placeholder="Reported Problem *" required />
+              <input class="input" name="laborKes" type="number" min="0" step="0.01" placeholder="Labour Charge (KES)" />
+              <input class="input" name="partsKes" type="number" min="0" step="0.01" placeholder="Parts Charge (KES)" />
+              <button class="btn primary span-2" type="submit">Create Repair Job</button>
+            </form>
           </div>
+
           <div class="card">
-            <h3>Optional Local Windows Companion Bridge</h3>
-            <p class="muted">Connect to the included <code>desktop-companion</code> Node.js service running on <code>http://127.0.0.1:4720</code> to trigger allowlisted SFC, DISM, and ADB checks from the browser.</p>
-            <div class="form-grid spacer-top">
-              <input class="input span-2" id="bridgeUrlInput" placeholder="http://127.0.0.1:4720" />
-              <input class="input span-2" id="bridgeTokenInput" type="password" placeholder="Session Bearer Token" />
+            <div class="row-between wrap">
+              <h2>Active &amp; Completed Repair Jobs</h2>
+              <select id="jobStatusFilter" class="input" style="max-width:220px"><option value="ALL">All Statuses</option></select>
             </div>
-            <div class="row-gap spacer-top">
-              <button class="btn primary" id="saveSettingsBtn">Save Settings</button>
-              <button class="btn" id="testBridgeBtn">Test Bridge Connection</button>
-            </div>
-            <div id="bridgeStatusText" class="muted spacer-top">Bridge status: not checked yet.</div>
+            <div id="jobsTableWrap" class="table-wrap spacer-sm"></div>
           </div>
+        </section>
+
+        <!-- 8. LOGS & AUDIT TRAIL -->
+        <section class="view" id="view-audit">
           <div class="card">
-            <h3>Diagnostic Log Archive</h3>
             <div class="row-between">
-              <span class="muted">Stored locally in browser.</span>
-              <button class="btn" id="clearLogsBtn">Clear Logs</button>
+              <h2>Diagnostic &amp; Security Audit Trail</h2>
+              <div class="row-gap">
+                <button class="btn small" id="refreshAuditBtn">Refresh</button>
+                <button class="btn small" id="exportDbBackupBtn">Export DB Backup (JSON)</button>
+              </div>
             </div>
-            <div id="logsList" class="stack spacer-top"></div>
+            <div id="auditList" class="stack spacer-sm"></div>
+          </div>
+        </section>
+
+        <!-- 9. COMPANION & SECURITY -->
+        <section class="view" id="view-settings">
+          <div class="two-col">
+            <div class="card">
+              <h2>Windows Companion Service Connection</h2>
+              <p class="muted">Connects to <code>desktop-companion</code> running on Windows 10/11 (strictly bound to <code>127.0.0.1:4720</code>).</p>
+              <div class="stack spacer-sm">
+                <input class="input" id="cfgBridgeUrl" placeholder="http://127.0.0.1:4720" />
+                <input class="input" id="cfgBridgeToken" type="password" placeholder="Optional Service Bearer Token (or sign in below)" />
+                <label class="checkbox-row"><input type="checkbox" id="cfgMaskIds" checked /><span>Mask serial numbers &amp; IMEIs in UI and exports</span></label>
+                <div class="row-gap">
+                  <button class="btn primary" id="saveCfgBtn">Save Connection</button>
+                  <button class="btn" id="testCfgBtn">Test Companion</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2>User Roles &amp; Authentication</h2>
+              <p class="muted">Powered by salted <code>scrypt</code> password hashing &amp; SQLite sessions when connected to the companion service.</p>
+              <div id="authStateSummary" class="alert info spacer-sm">Not signed in — operating in local offline browser mode.</div>
+              <button class="btn primary" id="openAuthModalBtn">Sign In / Setup Admin Account</button>
+              <button class="btn" id="logoutBtn" hidden>Sign Out</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2>Active Command Security Allowlist</h2>
+            <p class="muted">Zero arbitrary shell execution permitted. Every endpoint runs a fixed executable and argument array.</p>
+            <div id="allowlistGrid" class="two-col spacer-sm"></div>
           </div>
         </section>
       </main>
     </div>
   </div>
 
-  <!-- Mobile Bottom Navigation -->
-  <nav class="mobile-nav" id="mobileNav">
-    <button class="mnav-item active" data-view="dashboard">Home</button>
-    <button class="mnav-item" data-view="windows">Windows</button>
-    <button class="mnav-item" data-view="android">Android</button>
-    <button class="mnav-item" data-view="jobs">Jobs</button>
-    <button class="mnav-item" data-view="settings">More</button>
-  </nav>
+  <!-- Confirmation Modal for Consent-Gated Operations -->
+  <div class="modal-backdrop" id="confirmModal" hidden>
+    <div class="modal">
+      <h2 id="confirmTitle">Confirm Operation</h2>
+      <p id="confirmBody" class="muted"></p>
+      <pre class="terminal-box spacer-sm" id="confirmCmd"></pre>
+      <label class="checkbox-row spacer-sm"><input type="checkbox" id="confirmCheck" /><span>I confirm customer authorization and understand the operation effects.</span></label>
+      <div class="row-gap spacer-sm" style="justify-content:flex-end">
+        <button class="btn" id="confirmCancelBtn">Cancel</button>
+        <button class="btn primary" id="confirmProceedBtn" disabled>Authorize &amp; Execute</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Login / Bootstrap Admin Modal -->
+  <div class="modal-backdrop" id="authModal" hidden>
+    <div class="modal">
+      <h2 id="authModalTitle">Sign In to Companion Service</h2>
+      <p class="muted" id="authModalSub">Uses salted scrypt hashing against the local SQLite database.</p>
+      <form id="authForm" class="stack spacer-sm">
+        <input class="input" name="username" placeholder="Username *" required />
+        <input class="input" name="displayName" id="authDisplayName" placeholder="Display Name (first-run setup)" hidden />
+        <input class="input" name="password" type="password" minlength="8" placeholder="Password (min 8 chars) *" required />
+        <div class="row-gap" style="justify-content:flex-end">
+          <button type="button" class="btn" id="authCancelBtn">Cancel</button>
+          <button type="submit" class="btn primary" id="authSubmitBtn">Sign In</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <div class="toast" id="toast" hidden></div>
   <script src="app.js"></script>
